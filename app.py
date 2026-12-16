@@ -1,317 +1,251 @@
-from flask import Flask, render_template_string
+from flask import Flask, render_template, request, jsonify
+import re
 
 app = Flask(__name__)
 
-HTML = """
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>College FAQ Helper</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            background: #f4f7fc;
-            color: #1e293b;
-        }
-
-        header {
-            background: #172554;
-            color: white;
-            padding: 25px 8%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-        }
-
-        header h2 {
-            font-size: 27px;
-            text-align: center;
-        }
-
-        nav {
-            position: absolute;
-            right: 8%;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-left: 20px;
-            font-size: 16px;
-        }
-
-        nav a:hover {
-            color: #93c5fd;
-        }
-
-        .hero {
-            background: linear-gradient(120deg, #1d4ed8, #6366f1);
-            color: white;
-            text-align: center;
-            padding: 85px 20px;
-        }
-
-        .hero h1 {
-            font-size: 40px;
-            margin-bottom: 18px;
-        }
-
-        .hero p {
-            font-size: 18px;
-            margin-bottom: 28px;
-        }
-
-        .search-box {
-            width: 90%;
-            max-width: 600px;
-            padding: 17px;
-            border: none;
-            border-radius: 9px;
-            font-size: 16px;
-            outline: none;
-        }
-
-        .container {
-            max-width: 1150px;
-            margin: auto;
-            padding: 55px 20px;
-        }
-
-        .container h2 {
-            text-align: center;
-            margin-bottom: 35px;
-            color: #172554;
-            font-size: 28px;
-        }
-
-        .faq-list {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 25px;
-        }
-
-        .card {
-            background: white;
-            padding: 28px;
-            border-radius: 13px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
-            border: 1px solid #e2e8f0;
-            transition: 0.3s;
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
-        }
-
-        .card h3 {
-            color: #2563eb;
-            margin-bottom: 15px;
-            font-size: 20px;
-        }
-
-        .card p {
-            line-height: 1.7;
-            color: #64748b;
-            font-size: 16px;
-        }
-
-        #noResult {
-            display: none;
-            text-align: center;
-            padding: 25px;
-            color: #64748b;
-        }
-
-        .contact {
-            background: #dbeafe;
-            text-align: center;
-            padding: 45px 20px;
-        }
-
-        .contact h2 {
-            color: #172554;
-            margin-bottom: 15px;
-        }
-
-        .contact p {
-            color: #475569;
-        }
-
-        footer {
-            background: #172554;
-            color: white;
-            text-align: center;
-            padding: 22px;
-        }
-
-        @media(max-width: 850px) {
-            .faq-list {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            header {
-                flex-direction: column;
-                gap: 18px;
-            }
-
-            nav {
-                position: static;
-            }
-        }
-
-        @media(max-width: 550px) {
-            .faq-list {
-                grid-template-columns: 1fr;
-            }
-
-            .hero h1 {
-                font-size: 28px;
-            }
-
-            header h2 {
-                font-size: 23px;
-            }
-
-            nav a {
-                margin: 8px;
-            }
-        }
-    </style>
-</head>
+# College FAQ Database
+faq = {
 
-<body>
+    "admission": {
+        "keywords": ["admission", "admissions", "join college", "apply", "application"],
+        "answer": """Welcome to our college!
 
-    <header>
-        <h2>🎓 College FAQ Helper</h2>
+Our admission process includes:
 
-        <nav>
-            <a href="#home">Home</a>
-            <a href="#faq">FAQs</a>
-            <a href="#contact">Contact</a>
-        </nav>
-    </header>
+1. Check the eligibility criteria.
+2. Obtain the application form.
+3. Submit the required documents.
+4. Complete the admission procedure.
 
-    <section class="hero" id="home">
+For admission dates and further details, please contact the admission office."""
+    },
 
-        <h1>Welcome to College FAQ Helper</h1>
+    "placement": {
+        "keywords": ["placement", "placements", "job", "jobs", "career", "recruitment", "campus interview"],
+        "answer": """Our college provides placement support to students.
 
-        <p>Your simple guide to college-related information.</p>
+Placement facilities include:
 
-        <input
-            type="text"
-            id="search"
-            class="search-box"
-            placeholder="🔍 Search your question here..."
-            oninput="searchFAQ()"
-        >
+- Aptitude training
+- Technical skill development
+- Communication skills training
+- Interview preparation
+- Campus recruitment opportunities
 
-    </section>
+For more information, contact the placement department."""
+    },
 
-    <section class="container" id="faq">
+    "timing": {
+        "keywords": ["timing", "timings", "college hours", "working hours", "college time"],
+        "answer": """College Working Hours:
 
-        <h2>Frequently Asked Questions</h2>
+Monday to Friday
+9:00 AM to 4:00 PM
 
-        <div class="faq-list">
+Students should follow the regular academic schedule.
 
-            <div class="card">
-                <h3>📚 Library Timing</h3>
-                <p>Library timing: 9:00 AM to 5:00 PM.</p>
-            </div>
+For schedule changes, check the college notice board."""
+    },
 
-            <div class="card">
-                <h3>🚌 Bus Facilities</h3>
-                <p>College bus facilities are available on selected routes.</p>
-            </div>
+    "fees": {
+        "keywords": ["fee", "fees", "fee structure", "tuition", "payment", "college cost"],
+        "answer": """College Fee Information
 
-            <div class="card">
-                <h3>💻 Computer Lab</h3>
-                <p>Computer labs are available for practical sessions.</p>
-            </div>
+The fee structure depends on the course and admission category.
 
-            <div class="card">
-                <h3>📝 Examination</h3>
-                <p>Examination schedules are announced by the college.</p>
-            </div>
+The main fee categories may include:
 
-            <div class="card">
-                <h3>🎓 Admission</h3>
-                <p>Contact the admission office for admission details.</p>
-            </div>
+- Tuition fees
+- Examination fees
+- Laboratory fees
+- Other academic charges
 
-            <div class="card">
-                <h3>🏫 College Timing</h3>
-                <p>Refer to the official college timetable for class timings.</p>
-            </div>
+For exact fee details and payment information, please contact the college accounts department."""
+    },
 
-        </div>
+    "library": {
+        "keywords": ["library", "books", "reading room", "study materials"],
+        "answer": """Library Facilities
 
-        <p id="noResult">No matching questions found.</p>
+Our college library provides learning resources for students.
 
-    </section>
+Facilities include:
 
-    <section class="contact" id="contact">
+- Textbooks
+- Reference books
+- Journals
+- Newspapers
+- Study materials
+- Reading space
 
-        <h2>Need More Help?</h2>
+Library Working Hours: 9:00 AM to 5:00 PM."""
+    },
 
-        <p>Contact your college office for more information.</p>
+    "courses": {
+        "keywords": ["course", "courses", "program", "programs", "degree", "department", "study"],
+        "answer": """Our college offers undergraduate and postgraduate programmes.
 
-    </section>
+Students can contact the admission department to know more about:
 
-    <footer>
-        <p>© 2026 College FAQ Helper | Student Support Portal</p>
-    </footer>
+- Available courses
+- Course duration
+- Eligibility criteria
+- Admission requirements
+- Academic curriculum
 
-    <script>
+Please contact the college office for the complete course list."""
+    },
 
-        function searchFAQ() {
+    "exam": {
+        "keywords": ["exam", "exams", "examination", "examinations", "timetable", "hall ticket", "results"],
+        "answer": """Examination Information
 
-            let input = document.getElementById("search")
-                .value.toLowerCase();
+The examination department provides information about:
 
-            let cards = document.querySelectorAll(".card");
+- Examination schedules
+- Timetables
+- Hall tickets
+- Results
+- Examination notifications
 
-            let found = 0;
+Please check the official college notice board for the latest updates."""
+    },
 
-            cards.forEach(function(card) {
+    "holiday": {
+        "keywords": ["holiday", "holidays", "vacation", "leave"],
+        "answer": """College holidays are announced through official notifications.
 
-                let content = card.innerText.toLowerCase();
+Students can check the college notice board for:
 
-                if (content.includes(input)) {
-                    card.style.display = "block";
-                    found++;
-                } else {
-                    card.style.display = "none";
-                }
+- Public holidays
+- Festival holidays
+- Semester holidays
+- Special announcements
 
-            });
+Please follow official college notifications."""
+    },
 
-            document.getElementById("noResult").style.display =
-                found === 0 ? "block" : "none";
+    "hostel": {
+        "keywords": ["hostel", "accommodation", "rooms", "hostel facilities"],
+        "answer": """Hostel Facilities
 
-        }
+Students can contact the college hostel office for information about:
 
-    </script>
+- Hostel room availability
+- Accommodation facilities
+- Hostel fees
+- Food facilities
+- Hostel rules and regulations
 
-</body>
-</html>
-"""
+Please contact the hostel administration for further details."""
+    },
+
+    "transport": {
+        "keywords": ["transport", "bus", "college bus", "bus routes", "bus facility"],
+        "answer": """College Transport Facilities
+
+Students can contact the transport department for information about:
+
+- College bus routes
+- Pickup and drop locations
+- Bus timings
+- Transport fees
+- Available transport facilities
+
+Please contact the transport department for further details."""
+    }
+}
 
 
 @app.route("/")
 def home():
-    return render_template_string(HTML)
+    return render_template("index.html")
+
+
+@app.route("/ask", methods=["POST"])
+def ask():
+
+    data = request.get_json(silent=True) or {}
+
+    question = data.get("question", "")
+
+    if not isinstance(question, str):
+        return jsonify({"answer": "Please enter a valid question."})
+
+    question = question.lower().strip()
+
+    if not question:
+        return jsonify({
+            "answer": "Please enter a question so I can help you!"
+        })
+
+    question = re.sub(r"[^\w\s]", " ", question)
+    question = " ".join(question.split())
+
+    greetings = [
+        "hi", "hello", "hey",
+        "good morning", "good afternoon",
+        "good evening"
+    ]
+
+    if question in greetings:
+        return jsonify({
+            "answer": """Hello! Welcome to College FAQ Assistant.
+
+I'm here to help you with college-related information.
+
+You can ask me about:
+- Admissions
+- Placements
+- Courses
+- Fees
+- Library
+- Examinations
+- Hostel
+- Transport
+
+How can I help you today?"""
+        })
+
+    if question in ["thank you", "thanks", "thankyou"]:
+        return jsonify({
+            "answer": "You're welcome! I'm happy to help you. Feel free to ask another college-related question."
+        })
+
+    if question in ["bye", "goodbye", "see you"]:
+        return jsonify({
+            "answer": "Goodbye! Thank you for using College FAQ Assistant. Have a great day!"
+        })
+
+    for category, details in faq.items():
+
+        for keyword in details["keywords"]:
+
+            if re.search(
+                r"\b" + re.escape(keyword) + r"\b",
+                question
+            ):
+                return jsonify({
+                    "answer": details["answer"]
+                })
+
+    return jsonify({
+        "answer": """Sorry, I couldn't understand your question.
+
+You can ask me about:
+
+1. Admission details
+2. Placement facilities
+3. College timings
+4. Fee structure
+5. Courses
+6. Library facilities
+7. Examination details
+8. Hostel facilities
+9. Transport facilities
+
+Please try asking another question!"""
+    })
 
 
 if __name__ == "__main__":
