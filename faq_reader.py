@@ -1,65 +1,32 @@
-from pathlib import Path
+print("===== COLLEGE FAQ CHATBOT =====")
+print("Ask me anything about the college!")
+print("Type 'bye' to exit.\n")
 
+# Read FAQ file
+faq = {}
 
-def read_faq(path):
-    """Turn the FAQ file into a list of sections."""
+with open("faq.md", "r") as file:
+    for line in file:
+        if ":" in line:
+            key, value = line.strip().split(":", 1)
+            faq[key.lower()] = value.strip()
 
-    # Get the file location relative to this Python file
-    file_path = Path(__file__).parent / path
+# Chatbot
+while True:
 
-    sections = []
+    question = input("You: ").lower()
 
-    # Check whether the FAQ file exists
-    if not file_path.exists():
-        print("Error: FAQ file not found!")
-        print("Expected location:", file_path)
-        return []
+    if question == "bye":
+        print("Bot: Thank you! Have a nice day.")
+        break
 
-    # Read the FAQ file
-    try:
-        lines = file_path.read_text(encoding="utf-8").splitlines()
+    found = False
 
-        for line in lines:
+    for key in faq:
+        if key in question:
+            print("Bot:", faq[key])
+            found = True
+            break
 
-            # Find FAQ headings
-            if line.startswith("## "):
-                sections.append({
-                    "title": line[3:].strip(),
-                    "text": ""
-                })
-
-            # Store answers
-            elif sections and line.strip():
-                old = sections[-1]["text"]
-
-                sections[-1]["text"] = (
-                    old + " " + line.strip()
-                ).strip()
-
-        return sections
-
-    except (OSError, UnicodeError) as error:
-        print("Error reading FAQ:", error)
-        return []
-
-
-# Main program
-if __name__ == "__main__":
-
-    sections = read_faq("data/faq.md")
-
-    if sections:
-
-        print("\n========== FAQ QUESTIONS AND ANSWERS ==========\n")
-
-        # Display all questions and answers
-        for number, section in enumerate(sections, start=1):
-
-            print(f"Question {number}: {section['title']}")
-            print(f"Answer: {section['text']}")
-            print("-----------------------------------------------")
-
-        print("\nTotal FAQs:", len(sections))
-
-    else:
-        print("No FAQ sections found.")
+    if not found:
+        print("Bot: Sorry, I don't have an answer. Please contact the college office.")

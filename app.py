@@ -157,11 +157,13 @@ Please contact the transport department for further details."""
 }
 
 
+# Home Page
 @app.route("/")
 def home():
     return render_template("index.html")
 
 
+# Chatbot Response
 @app.route("/ask", methods=["POST"])
 def ask():
 
@@ -179,9 +181,11 @@ def ask():
             "answer": "Please enter a question so I can help you!"
         })
 
+    # Remove punctuation
     question = re.sub(r"[^\w\s]", " ", question)
     question = " ".join(question.split())
 
+    # Greeting Responses
     greetings = [
         "hi", "hello", "hey",
         "good morning", "good afternoon",
@@ -207,16 +211,19 @@ You can ask me about:
 How can I help you today?"""
         })
 
+    # Thank You Response
     if question in ["thank you", "thanks", "thankyou"]:
         return jsonify({
             "answer": "You're welcome! I'm happy to help you. Feel free to ask another college-related question."
         })
 
+    # Goodbye Response
     if question in ["bye", "goodbye", "see you"]:
         return jsonify({
             "answer": "Goodbye! Thank you for using College FAQ Assistant. Have a great day!"
         })
 
+    # Search FAQ Keywords
     for category, details in faq.items():
 
         for keyword in details["keywords"]:
@@ -229,6 +236,7 @@ How can I help you today?"""
                     "answer": details["answer"]
                 })
 
+    # Default Response
     return jsonify({
         "answer": """Sorry, I couldn't understand your question.
 
@@ -248,10 +256,6 @@ Please try asking another question!"""
     })
 
 
+# Run Flask Application
 if __name__ == "__main__":
-    app.run(
-        host="127.0.0.1",
-        port=5000,
-        debug=False,
-        use_reloader=False
-    )
+    app.run(debug=True)

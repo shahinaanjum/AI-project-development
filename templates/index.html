@@ -3,341 +3,196 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart College AI Assistant</title>
 
-    <title>College FAQ Helper</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            background: #f4f7fc;
-            color: #1e293b;
-        }
-
-        header {
-            background: #172554;
-            color: white;
-            padding: 25px 8%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-        }
-
-        header h2 {
-            font-size: 27px;
-            text-align: center;
-        }
-
-        nav {
-            position: absolute;
-            right: 8%;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-left: 20px;
-            font-size: 16px;
-        }
-
-        nav a:hover {
-            color: #93c5fd;
-        }
-
-        .hero {
-            background: linear-gradient(120deg, #1d4ed8, #6366f1);
-            color: white;
-            text-align: center;
-            padding: 85px 20px;
-        }
-
-        .hero h1 {
-            font-size: 40px;
-            margin-bottom: 18px;
-        }
-
-        .hero p {
-            font-size: 18px;
-            margin-bottom: 28px;
-        }
-
-        .search-box {
-            width: 90%;
-            max-width: 600px;
-            padding: 17px;
-            border: none;
-            border-radius: 9px;
-            font-size: 16px;
-            outline: none;
-        }
-
-        .container {
-            max-width: 1150px;
-            margin: auto;
-            padding: 55px 20px;
-        }
-
-        .container h2 {
-            text-align: center;
-            margin-bottom: 35px;
-            color: #172554;
-            font-size: 28px;
-        }
-
-        .faq-list {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 25px;
-        }
-
-        .card {
-            background: white;
-            padding: 28px;
-            border-radius: 13px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
-            border: 1px solid #e2e8f0;
-            transition: 0.3s;
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
-        }
-
-        .card h3 {
-            color: #2563eb;
-            margin-bottom: 15px;
-            font-size: 20px;
-        }
-
-        .card p {
-            line-height: 1.7;
-            color: #64748b;
-            font-size: 16px;
-        }
-
-        #noResult {
-            display: none;
-            text-align: center;
-            padding: 25px;
-            color: #64748b;
-        }
-
-        .contact {
-            background: #dbeafe;
-            text-align: center;
-            padding: 45px 20px;
-        }
-
-        .contact h2 {
-            color: #172554;
-            margin-bottom: 15px;
-        }
-
-        .contact p {
-            color: #475569;
-        }
-
-        footer {
-            background: #172554;
-            color: white;
-            text-align: center;
-            padding: 22px;
-        }
-
-        @media(max-width: 850px) {
-            .faq-list {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            header {
-                flex-direction: column;
-                gap: 18px;
-            }
-
-            nav {
-                position: static;
-            }
-        }
-
-        @media(max-width: 550px) {
-            .faq-list {
-                grid-template-columns: 1fr;
-            }
-
-            .hero h1 {
-                font-size: 28px;
-            }
-
-            header h2 {
-                font-size: 23px;
-            }
-
-            nav a {
-                margin: 8px;
-            }
-        }
-    </style>
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
-    <header>
-        <h2>🎓 College FAQ Helper</h2>
+<div class="background-circle circle-one"></div>
+<div class="background-circle circle-two"></div>
 
-        <nav>
-            <a href="#home">Home</a>
-            <a href="#faq">FAQs</a>
-            <a href="#contact">Contact</a>
-        </nav>
-    </header>
+<div class="app-container">
 
-    <section class="hero" id="home">
-
-        <h1>Welcome to College FAQ Helper</h1>
-
-        <p>Your simple guide to college-related information.</p>
-
-        <input
-            type="text"
-            id="search"
-            class="search-box"
-            placeholder="🔍 Search your question here..."
-            oninput="searchFAQ()"
-            onkeydown="askChatbot(event)"
-        >
-
-    </section>
-
-    <section class="container" id="faq">
-
-        <h2>Frequently Asked Questions</h2>
-
-        <div class="faq-list">
-
-            <div class="card">
-                <h3>📚 Library Timing</h3>
-                <p>Library timing: 9:00 AM to 5:00 PM.</p>
+    <header class="header">
+        <div class="brand">
+            <div class="brand-icon">🎓</div>
+            <div>
+                <h1>Campus<span>AI</span></h1>
+                <p>Your Smart College Companion</p>
             </div>
-
-            <div class="card">
-                <h3>🚌 Bus Facilities</h3>
-                <p>College bus facilities are available on selected routes.</p>
-            </div>
-
-            <div class="card">
-                <h3>💻 Computer Lab</h3>
-                <p>Computer labs are available for practical sessions.</p>
-            </div>
-
-            <div class="card">
-                <h3>📝 Examination</h3>
-                <p>Examination schedules are announced by the college.</p>
-            </div>
-
-            <div class="card">
-                <h3>🎓 Admission</h3>
-                <p>Contact the admission office for admission details.</p>
-            </div>
-
-            <div class="card">
-                <h3>🏫 College Timing</h3>
-                <p>Refer to the official college timetable for class timings.</p>
-            </div>
-
         </div>
 
-        <p id="noResult">No matching questions found.</p>
+        <div class="status">
+            <span></span> AI Online
+        </div>
+    </header>
 
-    </section>
+    <main class="chat-card">
 
-    <section class="contact" id="contact">
+        <section class="welcome-section">
+            <div class="ai-avatar">🤖</div>
 
-        <h2>Need More Help?</h2>
+            <div class="welcome-text">
+                <span class="welcome-label">WELCOME TO YOUR CAMPUS</span>
+                <h2>Hey there! 👋</h2>
+                <h3>How can I help you today?</h3>
 
-        <p>Contact your college office for more information.</p>
+                <p>
+                    I'm your smart college assistant.
+                    Ask me anything about admissions, courses,
+                    placements and campus facilities.
+                </p>
+            </div>
+        </section>
 
-    </section>
+        <section class="question-section">
 
-    <footer>
-        <p>© 2026 College FAQ Helper | Student Support Portal</p>
-    </footer>
+            <div class="section-heading">
+                <div>
+                    <h3>Explore College</h3>
+                    <p>Choose a topic to get started</p>
+                </div>
+                <span class="sparkle">✨</span>
+            </div>
 
-    <script>
+            <div class="question-grid">
 
-        function searchFAQ() {
+                <button onclick="askQuestion('admission')">
+                    🎓 <span>Admission</span>
+                </button>
 
-            let input = document.getElementById("search")
-                .value.toLowerCase();
+                <button onclick="askQuestion('placement')">
+                    💼 <span>Placement</span>
+                </button>
 
-            let cards = document.querySelectorAll(".card");
+                <button onclick="askQuestion('fees')">
+                    💰 <span>Fees</span>
+                </button>
 
-            let found = 0;
+                <button onclick="askQuestion('courses')">
+                    📚 <span>Courses</span>
+                </button>
 
-            cards.forEach(function(card) {
+                <button onclick="askQuestion('library')">
+                    📖 <span>Library</span>
+                </button>
 
-                let content = card.innerText.toLowerCase();
+                <button onclick="askQuestion('timing')">
+                    🕒 <span>Timings</span>
+                </button>
 
-                if (content.includes(input)) {
-                    card.style.display = "block";
-                    found++;
-                } else {
-                    card.style.display = "none";
-                }
+                <button onclick="askQuestion('exam')">
+                    📝 <span>Exams</span>
+                </button>
 
-            });
+                <button onclick="askQuestion('hostel')">
+                    🏠 <span>Hostel</span>
+                </button>
 
-            document.getElementById("noResult").style.display =
-                found === 0 ? "block" : "none";
+                <button onclick="askQuestion('transport')">
+                    🚌 <span>Transport</span>
+                </button>
 
-        }
+                <button onclick="askQuestion('holiday')">
+                    🌴 <span>Holidays</span>
+                </button>
 
+            </div>
+        </section>
 
-        async function askChatbot(event) {
+        <section class="conversation" id="chatBody">
+            <div class="bot-message message">
+                <span>🤖</span>
+                Hello! Welcome to Campus AI. Select a topic or type
+                your question below. I'm ready to help!
+            </div>
+        </section>
 
-            if (event.key === "Enter") {
+        <section class="input-section">
+            <input
+                type="text"
+                id="userInput"
+                placeholder="Type your question here..."
+                onkeydown="if(event.key === 'Enter') sendMessage()"
+            >
 
-                event.preventDefault();
+            <button onclick="sendMessage()">Send ➤</button>
+        </section>
 
-                let question = document.getElementById("search").value;
+        <footer>
+            💜 Made for Students | Powered by College FAQ Assistant
+        </footer>
 
-                try {
+    </main>
 
-                    let response = await fetch("/ask", {
+</div>
 
-                        method: "POST",
+<script>
 
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
+const chatBody = document.getElementById("chatBody");
+const userInput = document.getElementById("userInput");
 
-                        body: JSON.stringify({
-                            question: question
-                        })
+function addMessage(message, type) {
 
-                    });
+    const div = document.createElement("div");
 
-                    let data = await response.json();
+    div.className = type + " message";
+    div.textContent = message;
 
-                    alert(data.answer);
+    chatBody.appendChild(div);
 
-                } catch (error) {
+    chatBody.scrollTop = chatBody.scrollHeight;
+}
 
-                    alert("Unable to connect to the chatbot. Please try again.");
+async function sendMessage() {
 
-                }
+    const question = userInput.value.trim();
 
-            }
+    if (!question) return;
 
-        }
+    addMessage(question, "user-message");
 
-    </script>
+    userInput.value = "";
+
+    try {
+
+        const response = await fetch("/ask", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                question: question
+            })
+        });
+
+        const data = await response.json();
+
+        addMessage(
+            data.answer || data.response || "Sorry, no answer found.",
+            "bot-message"
+        );
+
+    } catch (error) {
+
+        addMessage(
+            "Unable to connect. Please try again.",
+            "bot-message"
+        );
+
+        console.error(error);
+    }
+}
+
+function askQuestion(question) {
+    userInput.value = question;
+    sendMessage();
+}
+
+</script>
 
 </body>
 </html>
