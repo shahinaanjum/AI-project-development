@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>College AI Chatbot</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Main Chat Container */
+        .chatbox {
+            width: 100%;
+            max-width: 550px;
+            height: 650px;
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #17406b, #2563eb);
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+
+        .header h2 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .header p {
+            margin: 8px 0 0;
+            font-size: 13px;
+            opacity: 0.85;
+        }
+
+        /* Chat Messages */
+        #chat {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f4f7fb;
+        }
+
+        .message {
+            padding: 12px 16px;
+            margin-bottom: 15px;
+            max-width: 85%;
+            border-radius: 12px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .user {
+            background: #2563eb;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 3px;
+        }
+
+        .bot {
+            background: white;
+            color: #263445;
+            border: 1px solid #e2e8f0;
+            margin-right: auto;
+            border-bottom-left-radius: 3px;
+        }
+
+        .error {
+            background: #fff3e0;
+            color: #a15c00;
+        }
+
+        /* Input Area */
+        .input-area {
+            display: flex;
+            gap: 10px;
+            padding: 18px;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 5px rgba(37,99,235,0.2);
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #17406b;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 10px;
+            font-size: 12px;
+            color: #94a3b8;
+            background: white;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 600px) {
+            body {
+                padding: 0;
+            }
+
+            .chatbox {
+                height: 100vh;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chatbox">
+
+    <!-- Header -->
+    <div class="header">
+        <h2>🎓 College FAQ Chatbot</h2>
+        <p>🤖 Your AI-powered College Assistant</p>
+    </div>
+
+    <!-- Chat Messages -->
+    <div id="chat">
+        <div class="message bot">
+            Hello! 👋 Welcome to College FAQ Assistant.
+            <br><br>
+            Ask me anything about your college!
+        </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-area">
+        <input
+            type="text"
+            id="question"
+            placeholder="Ask your question..."
+            autocomplete="off"
+        >
+
+        <button id="sendBtn" onclick="askQuestion()">
+            Send ➤
+        </button>
+    </div>
+
+    <div class="footer">
+        Powered by AI | College FAQ Assistant
+    </div>
+
+</div>
+
+<script>
+
+async function askQuestion() {
+
+    let input = document.getElementById("question");
+    let question = input.value.trim();
+
+    if (!question) {
+        return;
+    }
+
+    let chat = document.getElementById("chat");
+    let button = document.getElementById("sendBtn");
+
+    // Display User Message
+    let userMessage = document.createElement("div");
+    userMessage.className = "message user";
+    userMessage.textContent = question;
+
+    chat.appendChild(userMessage);
+
+    input.value = "";
+
+    // Loading Message
+    let loading = document.createElement("div");
+    loading.className = "message bot";
+    loading.textContent = "Thinking... 🤔";
+
+    chat.appendChild(loading);
+
+    button.disabled = true;
+    chat.scrollTop = chat.scrollHeight;
+
+    try {
+
+        let response = await fetch("/ask", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                question: question
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Server error: " + response.status);
+        }
+
+        let data = await response.json();
+
+        loading.textContent = data.answer || "No answer received.";
+
+    } catch (error) {
+
+        loading.textContent =
+            "Sorry! Something went wrong. Please try again.";
+
+        loading.classList.add("error");
+
+        console.error(error);
+
+    } finally {
+
+        button.disabled = false;
+        input.focus();
+        chat.scrollTop = chat.scrollHeight;
+
+    }
+}
+
+// Press Enter to Send
+document.getElementById("question").addEventListener(
+    "keydown",
+    function(event) {
+        if (event.key === "Enter") {
+            askQuestion();
+        }
+    }
+);
+
+</script>
+
+</body>
+</html>
