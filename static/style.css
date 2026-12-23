@@ -1,0 +1,142 @@
+/* ===== Global Styling ===== */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* ===== Main Chatbot Container ===== */
+main {
+    width: 100%;
+    max-width: 480px;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+}
+
+/* ===== Heading ===== */
+h1 {
+    color: #17406b;
+    text-align: center;
+    font-size: 28px;
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+h1::before {
+    content: "🤖 ";
+}
+
+.note {
+    color: #64748b;
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+/* ===== Label ===== */
+label {
+    display: block;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 10px;
+}
+
+/* ===== Input Field ===== */
+input {
+    width: 100%;
+    padding: 14px;
+    font-size: 15px;
+    border: 2px solid #dbe4ef;
+    border-radius: 10px;
+    outline: none;
+    transition: 0.3s;
+}
+
+input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 8px rgba(37, 99, 235, 0.2);
+}
+
+/* ===== Button ===== */
+button {
+    width: 100%;
+    margin-top: 15px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    color: white;
+    background: linear-gradient(135deg, #17406b, #2563eb);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(37, 99, 235, 0.3);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+/* ===== Chatbot Reply ===== */
+.reply {
+    margin-top: 25px;
+    padding: 16px;
+    border-left: 5px solid #16a34a;
+    background: #ecfdf5;
+    border-radius: 10px;
+    color: #166534;
+    line-height: 1.6;
+    animation: fadeIn 0.4s ease;
+}
+
+/* ===== Unknown / Error Messages ===== */
+.reply.unknown,
+.reply.error {
+    border-color: #f59e0b;
+    background: #fffbeb;
+    color: #92400e;
+}
+
+/* ===== Source ===== */
+.source {
+    font-weight: 700;
+    color: #17406b;
+}
+
+/* ===== Animation ===== */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== Mobile Responsive ===== */
+@media (max-width: 500px) {
+    main {
+        padding: 22px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+}
